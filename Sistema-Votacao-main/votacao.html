@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Votação Logo 50 anos Codise</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0a4fa3 0%, #1fa36b 55%, #f5c400 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.card {
+  background: #fff;
+  width: 100%;
+  max-width: 760px;
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.35);
+  padding: 36px;
+  position: relative;
+}
+
+.logo-codise {
+  top: 18px;
+  width: 170px;
+}
+
+h1 {
+  text-align: center;
+  color: #0f3d2e;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #555;
+  margin-bottom: 12px;
+}
+
+.total-votes {
+  text-align: center;
+  font-weight: bold;
+  color: #1f6f54;
+  margin-bottom: 28px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.row-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+label {
+  font-size: .8rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+input {
+  padding: 12px 14px;
+  height: 46px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: .95rem;
+}
+
+.logos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+/* ===== LOGOS ===== */
+
+.logo-option {
+  border: 2px solid #ccc;
+  border-radius: 14px;
+  padding: 12px;
+  background: #fafafa;
+  cursor: pointer;
+  transition: border-color .25s ease, background .25s ease;
+}
+
+.logo-option.selected {
+  border-color: #1f6f54;
+  background: #f0fdf4;
+}
+
+.logo-box {
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+/* imagem */
+.logo-box img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: transform .25s ease;
+}
+
+/* hover imagem */
+.logo-box:hover img {
+  transform: scale(1.05);
+}
+
+/* lupa */
+.logo-lupa {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(0,0,0,.65);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(.85);
+  transition: opacity .2s ease, transform .2s ease;
+  z-index: 2;
+}
+
+/* exibe lupa */
+.logo-box:hover .logo-lupa {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ===== BOTÃO ===== */
+
+.submit-btn {
+  margin-top: 26px;
+  padding: 18px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #1f6f54, #185a43);
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* ===== MENSAGENS ===== */
+
+.message {
+  margin-top: 18px;
+  text-align: center;
+}
+
+.error {
+  color: #c0392b;
+}
+
+/* ===== CONFIRMAÇÃO ===== */
+
+.confirmation {
+  text-align: center;
+}
+
+.confirmation h2 {
+  color: #1f6f54;
+  font-size: 1.8rem;
+  margin-bottom: 12px;
+}
+
+.confirmation p {
+  color: #444;
+  font-size: .95rem;
+  margin-bottom: 22px;
+}
+
+.check {
+  font-size: 3rem;
+  color: #1f6f54;
+}
+
+/* ===== MODAL ===== */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999
+}
+
+
+.modal img {
+  max-width: 90vw;
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  cursor: default;
+  transition: transform .15s ease;
+}
+
+/* .modal img.zoomed {
+  cursor: zoom-out;
+} */
+
+.modal-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.7);
+  color: #fff;
+  font-size: 20px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+}
+
+/* ===== FOOTER ===== */
+
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 24px;
+  font-size: 0.8rem;
+  color: #1f6f54;
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.08);
+}
+
+.footer-left {
+  font-weight: 600;
+}
+
+.footer-right {
+  font-weight: 500;
+}
+
+</style>
+</head>
+<body>
+
+<div class="card" id="voteScreen">
+  <img src="imgs/logo_nova_codise-1.png" class="logo-codise">
+
+  <h1>Votação Logo 50 anos Codise</h1>
+  <div class="subtitle">Escolha a logo oficial da comemoração</div>
+  <div class="total-votes" id="totalVotes">Total de votos: 0</div>
+
+  <form id="voteForm">
+    <div class="row-fields">
+      <div class="field">
+        <label>Nome completo</label>
+        <input id="nome" required>
+      </div>
+      <div class="field">
+        <label>CPF</label>
+        <input id="cpf" placeholder="000.000.000-00" required>
+      </div>
+    </div>
+
+    <label>Escolha a logo</label>
+    <div class="logos">
+      <div class="logo-option" data-value="A">
+  <div class="logo-box" onclick="selecionarLogoBox(this)">
+    <img src="imgs/logo1.png">
+    <div class="logo-lupa" onclick="event.stopPropagation(); zoomImage('imgs/logo1.png')">
+      🔍
+    </div>
+  </div>
+</div>
+
+
+      <div class="logo-option" data-value="B">
+  <div class="logo-box" onclick="selecionarLogoBox(this)">
+    <img src="imgs/logo2.png">
+    <div class="logo-lupa" onclick="event.stopPropagation(); zoomImage('imgs/logo2.png')">
+      🔍
+    </div>
+  </div>
+</div>
+
+      <div class="logo-option" data-value="C">
+  <div class="logo-box" onclick="selecionarLogoBox(this)">
+    <img src="imgs/logo3.png">
+    <div class="logo-lupa" onclick="event.stopPropagation(); zoomImage('imgs/logo3.png')">
+      🔍
+    </div>
+  </div>
+</div>
+</div>
+
+
+    <button class="submit-btn" type="submit">Confirmar voto</button>
+    </form>
+
+  <div id="message" class="message"></div>
+</div>
+
+<div class="card confirmation" id="confirmationScreen" style="display:none;">
+  <div class="check">✔</div>
+  <h2>Voto confirmado!</h2>
+  <p>Obrigado por participar da votação.</p>
+</div>
+
+<div class="modal" id="modal" onclick="this.style.display='none'">
+    <div class="modal-close" onclick="fecharModal(event)">✕</div>
+    <img id="modalImg">
+  </div>
+  
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {getFirestore, doc, setDoc, getDoc, getDocs, collection} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDAOh0kq-DO5QeVsVAfABMG2OGtSNLofbg",
+  authDomain: "votacao-codise.firebaseapp.com",
+  projectId: "votacao-codise",
+  storageBucket: "votacao-codise.firebasestorage.app",
+  messagingSenderId: "565395882121",
+  appId: "1:565395882121:web:dc042145ed23657fae4658"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let selectedLogo = null;
+
+window.selecionarLogo = btn => {
+  document.querySelectorAll('.logo-option').forEach(o => o.classList.remove('selected'));
+  const card = btn.closest('.logo-option');
+  card.classList.add('selected');
+  selectedLogo = card.dataset.value;
+};
+
+let zoom = 1;
+
+window.zoomImage = src => {
+  zoom = 2;
+  modalImg.src = src;
+  modalImg.style.transform = 'scale(1)';
+  modalImg.classList.remove('zoomed');
+  document.getElementById('modal').style.display = 'flex';
+};
+
+window.fecharModal = e => {
+  e.stopPropagation(); // não fecha pelo clique do fundo
+  document.getElementById('modal').style.display = 'none';
+  //zoom = 1;
+  modalImg.style.transform = 'scale(1)';
+  modalImg.classList.remove('zoomed');
+};
+
+window.selecionarLogoBox = box => {
+  document.querySelectorAll('.logo-option').forEach(o => o.classList.remove('selected'));
+  const card = box.closest('.logo-option');
+  card.classList.add('selected');
+  selectedLogo = card.dataset.value;
+};
+
+
+
+const modalImg = document.getElementById('modalImg');
+
+// modalImg.addEventListener('click', e => {
+//   e.stopPropagation();
+
+//   if (zoom === 1) {
+//     zoom = 2;
+//   } else {
+//     zoom = 1;
+//   }
+
+// modalImg.style.transform = `scale(${zoom})`;
+
+
+//   if (zoom > 1) {
+//     modalImg.classList.add('zoomed');
+//   } else {
+//     modalImg.classList.remove('zoomed');
+//   }
+// });
+
+window.carregarContagemPorLogo = async function(){
+  const snap = await getDocs(collection(db,'votos'));
+
+  const contagem = { A: 0, B: 0, C: 0 };
+
+  snap.forEach(d => {
+    const { logo } = d.data();
+    if (logo === 'A') contagem.A++;
+    if (logo === 'B') contagem.B++;
+    if (logo === 'C') contagem.C++;
+  });
+
+  return contagem;
+};
+
+const cpfInput = document.getElementById('cpf');
+cpfInput.addEventListener('input', () => {
+  let v = cpfInput.value.replace(/\D/g,'').slice(0,11);
+  v = v.replace(/(\d{3})(\d)/,'$1.$2')
+       .replace(/(\d{3})(\d)/,'$1.$2')
+       .replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+  cpfInput.value = v;
+});
+
+function cpfValido(cpf){
+  if(cpf.length !== 11 || /(\d)\1{10}/.test(cpf)) return false;
+  let s=0; for(let i=0;i<9;i++) s+=cpf[i]*(10-i);
+  let d1=(s*10)%11%10;
+  s=0; for(let i=0;i<10;i++) s+=cpf[i]*(11-i);
+  let d2=(s*10)%11%10;
+  return d1==cpf[9] && d2==cpf[10];
+}
+
+async function salvarVoto(cpf,nome,logo){
+  await setDoc(doc(db,'votos',cpf),{nome,logo});
+}
+
+async function carregarTotal(){
+  const snap = await getDocs(collection(db,'votos'));
+  document.getElementById('totalVotes').innerText = `Total de votos: ${snap.size}`;
+}
+carregarTotal();
+
+function resetVote(){
+  document.getElementById('confirmationScreen').style.display='none';
+  document.getElementById('voteScreen').style.display='block';
+  document.getElementById('voteForm').reset();
+  selectedLogo=null;
+  document.querySelectorAll('.logo-option').forEach(o=>o.classList.remove('selected'));
+}
+
+document.getElementById('voteForm').onsubmit = async e => {
+  e.preventDefault();
+
+  const nome = document.getElementById('nome').value.trim();
+  const cpf = cpfInput.value.replace(/\D/g,'');
+
+  if(!selectedLogo) return erro('Selecione uma logo');
+  if(!cpfValido(cpf)) return erro('CPF inválido');
+
+  if((await getDoc(doc(db,'votos',cpf))).exists())
+    return erro('Este CPF já votou');
+
+  await salvarVoto(cpf,nome,selectedLogo);
+  await carregarTotal();
+
+  document.getElementById('voteScreen').style.display='none';
+  document.getElementById('confirmationScreen').style.display='block';
+
+  setTimeout(resetVote,5000);
+};
+
+function erro(msg){
+  const m=document.getElementById('message');
+  m.textContent=msg;
+  m.className='message error';
+}
+</script>
+<footer class="footer">
+    <span class="footer-left">Sistema de Votação – Logo 50 anos Codise</span>
+    <span class="footer-right">Desenvolvido pela COTIN</span>
+  </footer>
+</body>
+</html>
